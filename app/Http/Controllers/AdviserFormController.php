@@ -15,7 +15,7 @@ class AdviserFormController extends Controller
 {
     private function disk()
     {
-        return Storage::disk('local');
+        return Storage::disk(config('filesystems.default'));
     }
 
     private function fail(string $message): never
@@ -116,7 +116,7 @@ class AdviserFormController extends Controller
 
             Bus::dispatch(
                 $job
-                    ->onConnection('database')
+                    ->onConnection(config('queue.default'))
                     ->onQueue('recall-mails')
             );
 
@@ -430,10 +430,10 @@ class AdviserFormController extends Controller
                 'required|integer',
 
             'pdf' =>
-                'required|file|mimes:pdf|max:10240',
+                'required|file|mimes:pdf|max:51200',
 
             'manuscript' =>
-                'required|file|mimes:pdf|max:10240'
+                'required|file|mimes:pdf|max:51200'
 
         ], [
 
@@ -450,7 +450,7 @@ class AdviserFormController extends Controller
                 'The Adviser Request Form must be a PDF file.',
 
             'pdf.max' =>
-                'The Adviser Request Form must not exceed 10 MB.',
+                'The Adviser Request Form must not exceed 50 MB.',
 
             'manuscript.required' =>
                 'The Capstone Manuscript or Outline is required.',
@@ -459,7 +459,7 @@ class AdviserFormController extends Controller
                 'The Capstone Manuscript or Outline must be a PDF file.',
 
             'manuscript.max' =>
-                'The Capstone Manuscript or Outline must not exceed 10 MB.'
+                'The Capstone Manuscript or Outline must not exceed 50 MB.'
 
         ]);
 
@@ -876,8 +876,9 @@ class AdviserFormController extends Controller
 
         if ($request->boolean('preview')) {
 
-            return response()->file(
-                $this->disk()->path($path),
+            return $this->disk()->response(
+                $path,
+                $filename,
                 $headers + [
 
                     'Content-Disposition' =>
@@ -1139,21 +1140,21 @@ class AdviserFormController extends Controller
                 | Verify the original PDF integrity.
                 */
 
-                $originalPath = $this->disk()->path(
+                $originalBytes = $this->disk()->get(
                     $form->original_file_path
                 );
 
                 abort_unless(
-                    is_file($originalPath) &&
+                    $originalBytes !== null &&
                     hash_equals(
                         $form->original_sha256,
                         $data['original_hash']
                     ) &&
                     hash_equals(
                         $form->original_sha256,
-                        (string) hash_file(
+                        hash(
                             'sha256',
-                            $originalPath
+                            $originalBytes
                         )
                     ),
                     409,
@@ -1164,18 +1165,18 @@ class AdviserFormController extends Controller
                 | Verify the manuscript integrity.
                 */
 
-                $manuscriptPath = $this->disk()->path(
+                $manuscriptBytes = $this->disk()->get(
                     $form->manuscript_file_path
                 );
 
                 abort_unless(
-                    is_file($manuscriptPath) &&
+                    $manuscriptBytes !== null &&
                     $form->manuscript_sha256 &&
                     hash_equals(
                         $form->manuscript_sha256,
-                        (string) hash_file(
+                        hash(
                             'sha256',
-                            $manuscriptPath
+                            $manuscriptBytes
                         )
                     ),
                     409,
