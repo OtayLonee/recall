@@ -257,7 +257,7 @@ class RecallController extends Controller
         $response = Http::withToken($key)
             ->timeout(90)
             ->post(
-    'https://api.groq.com/openai/v1/chat/completions',
+                rtrim(config('recall.ai_base_url', 'https://api.groq.com/openai/v1'), '/') . '/chat/completions',
                 [
                     'model' => config('recall.chat_model'),
 
@@ -898,7 +898,7 @@ class RecallController extends Controller
                         $file->getClientOriginalName()
                     )
                     ->post(
-                        'https://api.openai.com/v1/audio/transcriptions',
+                        rtrim(config('recall.ai_base_url', 'https://api.groq.com/openai/v1'), '/') . '/audio/transcriptions',
                         [
                             'model' => config(
                                 'recall.transcription_model'
