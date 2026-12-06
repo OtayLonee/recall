@@ -9,6 +9,7 @@ let resetToken = "";
 function showAuthStatus(message, isSuccess = false) {
     const box = document.getElementById("error-box");
     box.textContent = message;
+    box.dataset.status = isSuccess ? "success" : "error";
     box.classList.remove("hidden");
 
     if (isSuccess) {
@@ -20,6 +21,7 @@ function showAuthStatus(message, isSuccess = false) {
 
 function clearAuthStatus() {
     const box = document.getElementById("error-box");
+    delete box.dataset.status;
     box.classList.add("hidden");
     box.classList.remove("bg-green-500/10", "text-green-400");
 }
@@ -234,12 +236,18 @@ async function handleAuth(event) {
 
         const result = await recallRequest(
             authMode === "login" ? "/recall/login" : "/recall/register",
-            {
-                email: email,
-                password: password,
-                role: role,
-                full_name: fullName
-            }
+            authMode === "login"
+                ? {
+                      email: email,
+                      password: password,
+                      role: role
+                  }
+                : {
+                      full_name: fullName,
+                      email: email,
+                      password: password,
+                      role: "student"
+                  }
         );
 
         if (result.error) {
@@ -260,7 +268,11 @@ async function handleAuth(event) {
                 return;
             }
 
-            window.location.href = "/" + userRole;
+            showAuthStatus(
+                result.data?.message || "Signed in successfully. Redirecting...",
+                true
+            );
+            window.location.href = result.data?.redirect || ("/" + userRole);
         } else {
             document.getElementById("input-password").value = "";
             isSubmitting = false;
