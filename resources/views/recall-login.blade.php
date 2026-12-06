@@ -603,6 +603,42 @@
             font-weight: 600;
         }
 
+        .label-row {
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .label-row label {
+
+            margin-bottom: 0;
+        }
+
+        .text-link-btn {
+
+            background: transparent;
+            border: none;
+            padding: 0;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .text-link-btn:hover {
+
+            color: var(--text);
+            text-decoration: underline;
+        }
+
+        .back-login-wrap {
+
+            margin-top: 14px;
+            text-align: center;
+        }
+
         .auth-field input,
         .auth-field select {
 
@@ -1269,14 +1305,14 @@
                  LOGIN AND REGISTER TABS
                  ===================================== -->
 
-            <div class="auth-tabs">
+            <div id="auth-tabs" class="auth-tabs">
 
                 <button type="button"
                         id="tab-login"
                         onclick="switchMode('login')"
                         class="flex-1 py-2.5 rounded-lg
                                bg-indigo-600 text-white
-                               font-medium text-center">
+                               font-medium text-center active">
 
                     Sign In
 
@@ -1297,7 +1333,7 @@
             </div>
 
 
-            <!-- ERROR MESSAGE -->
+            <!-- ERROR / STATUS MESSAGE -->
 
             <div id="error-box"
                  role="alert"
@@ -1315,6 +1351,8 @@
                  ===================================== -->
 
             <form id="auth-form"
+                  data-reset-token="{{ $resetToken ?? '' }}"
+                  data-reset-email="{{ $resetEmail ?? '' }}"
                   onsubmit="handleAuth(event)">
 
 
@@ -1363,13 +1401,28 @@
 
                 <!-- PASSWORD -->
 
-                <div class="auth-field">
+                <div id="field-password"
+                     class="auth-field">
 
-                    <label for="input-password">
+                    <div class="label-row">
 
-                        Password
+                        <label id="password-label"
+                               for="input-password">
 
-                    </label>
+                            Password
+
+                        </label>
+
+                        <button type="button"
+                                id="forgot-password-btn"
+                                class="text-link-btn"
+                                onclick="switchMode('forgot')">
+
+                            Forgot password?
+
+                        </button>
+
+                    </div>
 
                     <div class="password-wrapper">
 
@@ -1402,9 +1455,43 @@
                 </div>
 
 
-                <!-- ACCOUNT ROLE -->
+                <!-- CONFIRM PASSWORD (RESET MODE ONLY) -->
 
-                <div class="auth-field">
+                <div id="field-password-confirm"
+                     class="auth-field hidden">
+
+                    <label for="input-password-confirm">
+
+                        Confirm New Password
+
+                    </label>
+
+                    <div class="password-wrapper">
+
+                        <input type="password"
+                               id="input-password-confirm"
+                               autocomplete="new-password"
+                               placeholder="Re-enter your new password">
+
+                        <button type="button"
+                                id="toggle-password-confirm"
+                                class="password-button"
+                                aria-label="Show or hide confirm password"
+                                aria-pressed="false">
+
+                            Show
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ACCOUNT ROLE (SIGN IN MODE ONLY) -->
+
+                <div id="field-role"
+                     class="auth-field">
 
                     <label id="role-label"
                            for="select-role">
@@ -1435,15 +1522,6 @@
 
                     </select>
 
-                    <small id="account-hint"
-                           class="field-description"
-                           hidden>
-
-                        Self-registration is available
-                        for student accounts.
-
-                    </small>
-
                 </div>
 
 
@@ -1459,6 +1537,22 @@
                     Sign In
 
                 </button>
+
+
+                <!-- BACK TO SIGN IN (FORGOT / RESET MODES) -->
+
+                <div id="back-to-login-wrap"
+                     class="back-login-wrap hidden">
+
+                    <button type="button"
+                            class="text-link-btn"
+                            onclick="switchMode('login')">
+
+                        &larr; Back to Sign In
+
+                    </button>
+
+                </div>
 
             </form>
 
@@ -1519,156 +1613,10 @@
 
 
     <!-- =====================================
-         EXISTING AUTHENTICATION SCRIPT
+         AUTHENTICATION SCRIPT
          ===================================== -->
 
     <script src="{{ asset('js/recall-login.js') }}">
-    </script>
-
-
-    <!-- =====================================
-         ADDITIONAL INTERFACE ENHANCEMENTS
-         ===================================== -->
-
-    <script>
-
-        document.addEventListener(
-            'DOMContentLoaded',
-
-            function () {
-
-                const loginTab =
-                    document.getElementById('tab-login');
-
-                const registerTab =
-                    document.getElementById('tab-register');
-
-                const heading =
-                    document.getElementById('auth-heading');
-
-                const password =
-                    document.getElementById('input-password');
-
-                const passwordHint =
-                    document.getElementById('password-hint');
-
-                const accountHint =
-                    document.getElementById('account-hint');
-
-                const nameInput =
-                    document.getElementById('input-name');
-
-                const roleSelect =
-                    document.getElementById('select-role');
-
-
-                function updateInterface(mode) {
-
-                    const registering =
-                        mode === 'register';
-
-                    heading.textContent = registering
-
-                        ? 'Create your account.'
-
-                        : 'Welcome back.';
-
-
-                    passwordHint.hidden =
-                        !registering;
-
-                    accountHint.hidden =
-                        !registering;
-
-
-                    password.autocomplete = registering
-
-                        ? 'new-password'
-
-                        : 'current-password';
-
-
-                    nameInput.required =
-                        registering;
-
-
-                    if (registering) {
-
-                        password.setAttribute(
-                            'minlength',
-                            '8'
-                        );
-
-                        roleSelect.value =
-                            'student';
-
-                    } else {
-
-                        password.removeAttribute(
-                            'minlength'
-                        );
-                    }
-
-
-                    loginTab.classList.toggle(
-                        'active',
-                        !registering
-                    );
-
-                    registerTab.classList.toggle(
-                        'active',
-                        registering
-                    );
-
-
-                    loginTab.setAttribute(
-                        'aria-pressed',
-                        String(!registering)
-                    );
-
-                    registerTab.setAttribute(
-                        'aria-pressed',
-                        String(registering)
-                    );
-
-                }
-
-
-                loginTab.addEventListener(
-
-                    'click',
-
-                    function () {
-
-                        updateInterface('login');
-                    }
-                );
-
-
-                registerTab.addEventListener(
-
-                    'click',
-
-                    function () {
-
-                        updateInterface('register');
-                    }
-                );
-
-
-                updateInterface(
-
-                    document.getElementById('field-name')
-                        .classList.contains('hidden')
-
-                        ? 'login'
-
-                        : 'register'
-                );
-
-            }
-        );
-
     </script>
 
     <noscript>
