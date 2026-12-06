@@ -1,6 +1,6 @@
-
 <?php
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RecallController;
 
@@ -17,6 +17,24 @@ Route::post(
 Route::post(
     '/recall/register',
     [RecallController::class, 'register']
+)->middleware('throttle:5,1');
+
+Route::post(
+    '/recall/forgot-password',
+    [RecallController::class, 'forgotPassword']
+)->middleware('throttle:5,1');
+
+Route::get(
+    '/reset-password/{token}',
+    fn (Request $request, string $token) => view('recall-login', [
+        'resetToken' => $token,
+        'resetEmail' => $request->query('email', '')
+    ])
+)->middleware('guest')->name('password.reset');
+
+Route::post(
+    '/recall/reset-password',
+    [RecallController::class, 'resetPassword']
 )->middleware('throttle:5,1');
 
 // Protected dashboard routes
