@@ -26,35 +26,21 @@ class RecallController extends Controller
 
         try {
             $user = User::where('email', $v['email'])->first();
+            $storedHash = $user ? (string) $user->getRawOriginal('password') : '';
 
-            if (!$user) {
+            if (!$user || !Hash::check($v['password'], $storedHash)) {
                 return response()->json([
-                    'message' => 'Invalid email or password.'
-                ], 401);
-            }
-
-            $storedHash = (string) $user->getRawOriginal('password');
-            $info = password_get_info($storedHash);
-
-            if (($info['algoName'] ?? 'unknown') !== 'bcrypt') {
-                $preview = $storedHash === ''
-                    ? 'EMPTY'
-                    : substr($storedHash, 0, 7) . '... (len ' . strlen($storedHash) . ')';
-
-                return response()->json([
-                    'message' => "Loaded password for user ID {$user->id} ({$user->role}) is not Bcrypt: {$preview}. Native \$2y\$ hash: " . Hash::make($v['password'])
-                ], 500);
-            }
-
-            if (!Hash::check($v['password'], $storedHash)) {
-                return response()->json([
-                    'message' => 'Invalid email or password.'
+                    'ok'      => false,
+                    'success' => false,
+                    'message' => 'Invalid email or password.',
                 ], 401);
             }
 
             if ($user->role !== $v['role']) {
                 return response()->json([
-                    'message' => 'This account is not registered as ' . $v['role'] . '.'
+                    'ok'      => false,
+                    'success' => false,
+                    'message' => 'This account is not registered as ' . $v['role'] . '.',
                 ], 403);
             }
 
@@ -62,17 +48,28 @@ class RecallController extends Controller
             $r->session()->regenerate();
 
             return response()->json([
+                'ok'       => true,
+                'success'  => true,
                 'message'  => 'Signed in successfully.',
-                'redirect' => url('/recall'),
+                'user'     => [
+                    'id'    => $user->id,
+                    'name'  => $user->name,
+                    'email' => $user->email,
+                    'role'  => $user->role,
+                ],
+                'redirect' => url('/recall'), // Change to url('/') if your workspace loads on '/'
             ]);
         } catch (\Throwable $e) {
             report($e);
 
             return response()->json([
-                'message' => 'Login error: ' . $e->getMessage()
+                'ok'      => false,
+                'success' => false,
+                'message' => 'Login error: ' . $e->getMessage(),
             ], 500);
         }
     }
+}
 
     public function register(Request $r)
     {
