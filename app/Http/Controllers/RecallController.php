@@ -30,16 +30,12 @@ class RecallController extends Controller
 
             if (!$user || !Hash::check($v['password'], $storedHash)) {
                 return response()->json([
-                    'ok'      => false,
-                    'success' => false,
                     'message' => 'Invalid email or password.',
                 ], 401);
             }
 
             if ($user->role !== $v['role']) {
                 return response()->json([
-                    'ok'      => false,
-                    'success' => false,
                     'message' => 'This account is not registered as ' . $v['role'] . '.',
                 ], 403);
             }
@@ -48,8 +44,6 @@ class RecallController extends Controller
             $r->session()->regenerate();
 
             return response()->json([
-                'ok'       => true,
-                'success'  => true,
                 'message'  => 'Signed in successfully.',
                 'user'     => [
                     'id'    => $user->id,
@@ -57,20 +51,17 @@ class RecallController extends Controller
                     'email' => $user->email,
                     'role'  => $user->role,
                 ],
-                'redirect' => url('/recall'), // Change to url('/') if your workspace loads on '/'
+                'redirect' => url('/' . $user->role),
             ]);
         } catch (\Throwable $e) {
             report($e);
 
             return response()->json([
-                'ok'      => false,
-                'success' => false,
                 'message' => 'Login error: ' . $e->getMessage(),
             ], 500);
         }
     }
-}
-
+    
     public function register(Request $r)
     {
         $v = $r->validate([
