@@ -88,12 +88,17 @@ function switchMode(mode) {
     passwordField.classList.toggle("hidden", isForgot);
     passwordInput.required = !isForgot;
     passwordHint.hidden = !(isRegister || isReset);
+
+    // Show "Forgot password?" ONLY on Sign In
     forgotBtn.classList.toggle("hidden", !isLogin);
+    forgotBtn.hidden = !isLogin;
 
     confirmField.classList.toggle("hidden", !isReset);
     confirmInput.required = isReset;
 
+    // Show "Sign in as" ONLY on Sign In (completely hidden on Create Account)
     roleField.classList.toggle("hidden", !isLogin);
+    roleField.hidden = !isLogin;
     roleSelect.disabled = !isLogin;
 
     if (isLogin) {
