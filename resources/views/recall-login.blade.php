@@ -1492,40 +1492,39 @@
 
                 <!-- ACCOUNT ROLE (SIGN IN MODE ONLY) -->
 
-                <div id="field-role"
-                     class="auth-field">
+              <div id="field-role"
+                   class="auth-field">
 
-                    <label id="role-label"
-                           for="select-role">
+                  <label id="role-label"
+                         for="select-role">
 
-                        Sign in as
+                      Sign in as
 
-                    </label>
+                  </label>
 
-                    <select id="select-role">
+                  <select id="select-role">
 
-                        <option value="student">
+                      <option value="student">
 
-                            Student
+                          Student
 
-                        </option>
+                      </option>
 
-                        <option value="adviser">
+                      <option value="adviser">
 
-                            Faculty Adviser
+                          Faculty Adviser
 
-                        </option>
+                      </option>
 
-                        <option value="panel">
+                      <option value="panel">
 
-                            Panel Member
+                          Panel Member
 
-                        </option>
+                      </option>
 
-                    </select>
+                  </select>
 
-                </div>
-
+              </div>
 
                 <!-- SUBMIT BUTTON -->
 
@@ -1615,17 +1614,17 @@
 
 
     <!-- =====================================
-         AUTHENTICATION SCRIPT
-         ===================================== -->
+       AUTHENTICATION SCRIPT
+       ===================================== -->
 
-    <script src="{{ asset('js/recall-login.js') }}">
-    </script>
+  <script src="{{ asset('js/recall-login.js') }}?v=2">
+  </script>
 
-    <noscript>
+  <noscript>
 
-        Please enable JavaScript to sign in to ReCall.
+      Please enable JavaScript to sign in to ReCall.
 
-    </noscript>
+  </noscript>
 
 </body>
 
