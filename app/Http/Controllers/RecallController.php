@@ -17,23 +17,45 @@ class RecallController extends Controller
 
     public function login(Request $r)
     {
+        // 1. Keep validation OUTSIDE the try block
         $v = $r->validate([
-            'email' => 'required|email',
+            'email'    => 'required|email',
             'password' => 'required|string',
-            'role' => 'required|in:student,adviser,panel'
+            'role'     => 'required|in:student,adviser,panel',
         ]);
 
-        if (!Auth::attempt($v)) {
+        // 2. Start the try block right before querying the user and starting the session
+        try {
+            $user = User::where('email', $v['email'])->first();
+
+            if (!$user || !Hash::check($v['password'], $user->password)) {
+                return response()->json([
+                    'message' => 'Invalid email or password.'
+                ], 401);
+            }
+
+            if ($user->role !== $v['role']) {
+                return response()->json([
+                    'message' => 'This account is not registered as ' . $v['role'] . '.'
+                ], 403);
+            }
+
+            Auth::login($user);
+            $r->session()->regenerate();
+
             return response()->json([
-                'message' => 'Invalid email or password.'
-            ], 422);
+                'message'  => 'Signed in successfully.',
+                'redirect' => url('/recall'), // Keep your existing redirect route here
+            ]);
+
+        // 3. Catch any backend exception and send it to the red alert box
+        } catch (\Throwable $e) {
+            report($e);
+
+            return response()->json([
+                'message' => 'Login error: ' . $e->getMessage()
+            ], 500);
         }
-
-        $r->session()->regenerate();
-
-        return [
-            'user' => $this->profile(Auth::user())
-        ];
     }
 
     public function register(Request $r)
