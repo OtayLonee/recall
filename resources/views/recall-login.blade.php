@@ -1401,58 +1401,60 @@
 
                 <!-- PASSWORD -->
 
-                <div id="field-password"
-                     class="auth-field">
+                <!-- PASSWORD -->
 
-                    <div class="label-row">
+              <div id="field-password"
+                   class="auth-field">
 
-                        <label id="password-label"
-                               for="input-password">
+                  <div class="label-row">
 
-                            Password
+                      <label id="password-label"
+                             for="input-password">
 
-                        </label>
+                          Password
 
-                        <button type="button"
-                                id="forgot-password-btn"
-                                class="text-link-btn"
-                                onclick="switchMode('forgot')">
+                      </label>
 
-                            Forgot password?
+                      <button type="button"
+                              id="forgot-password-btn"
+                              class="text-link-btn"
+                              onclick="switchMode('forgot')">
 
-                        </button>
+                          Forgot password?
 
-                    </div>
+                      </button>
 
-                    <div class="password-wrapper">
+                  </div>
 
-                        <input type="password"
-                               id="input-password"
-                               autocomplete="current-password"
-                               placeholder="Enter your password"
-                               required>
+                  <div class="password-wrapper">
 
-                        <button type="button"
-                                id="toggle-password"
-                                class="password-button"
-                                aria-label="Show or hide password"
-                                aria-pressed="false">
+                      <input type="password"
+                             id="input-password"
+                             autocomplete="current-password"
+                             placeholder="Enter your password"
+                             required>
 
-                            Show
+                      <button type="button"
+                              id="toggle-password"
+                              class="password-button"
+                              aria-label="Show or hide password"
+                              aria-pressed="false">
 
-                        </button>
+                          Show
 
-                    </div>
+                      </button>
 
-                    <small id="password-hint"
-                           class="field-description"
-                           hidden>
+                  </div>
 
-                        Use at least 8 characters.
+                  <small id="password-hint"
+                         class="field-description"
+                         hidden>
 
-                    </small>
+                      Use at least 8 characters.
 
-                </div>
+                  </small>
+
+              </div>
 
 
                 <!-- CONFIRM PASSWORD (RESET MODE ONLY) -->
