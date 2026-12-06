@@ -63,7 +63,15 @@ class RecallController extends Controller
             'email' => 'required|email'
         ]);
 
-        $status = Password::sendResetLink($v);
+        try {
+            $status = Password::sendResetLink($v);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return response()->json([
+                'message' => 'Mail error: ' . $e->getMessage()
+            ], 500);
+        }
 
         if ($status !== Password::RESET_LINK_SENT) {
             return response()->json([
