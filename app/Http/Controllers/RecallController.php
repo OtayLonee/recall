@@ -18,18 +18,35 @@ class RecallController extends Controller
 
     public function login(Request $r)
     {
-        // 1. Keep validation OUTSIDE the try block
         $v = $r->validate([
             'email'    => 'required|email',
             'password' => 'required|string',
             'role'     => 'required|in:student,adviser,panel',
         ]);
 
-        // 2. Start the try block right before querying the user and starting the session
         try {
             $user = User::where('email', $v['email'])->first();
 
-            if (!$user || !Hash::check($v['password'], $user->password)) {
+            if (!$user) {
+                return response()->json([
+                    'message' => 'Invalid email or password.'
+                ], 401);
+            }
+
+            $storedHash = (string) $user->getRawOriginal('password');
+            $info = password_get_info($storedHash);
+
+            if (($info['algoName'] ?? 'unknown') !== 'bcrypt') {
+                $preview = $storedHash === ''
+                    ? 'EMPTY'
+                    : substr($storedHash, 0, 7) . '... (len ' . strlen($storedHash) . ')';
+
+                return response()->json([
+                    'message' => "Loaded password for user ID {$user->id} ({$user->role}) is not Bcrypt: {$preview}. Native \$2y\$ hash: " . Hash::make($v['password'])
+                ], 500);
+            }
+
+            if (!Hash::check($v['password'], $storedHash)) {
                 return response()->json([
                     'message' => 'Invalid email or password.'
                 ], 401);
@@ -46,10 +63,8 @@ class RecallController extends Controller
 
             return response()->json([
                 'message'  => 'Signed in successfully.',
-                'redirect' => url('/recall'), // Keep your existing redirect route here
+                'redirect' => url('/recall'),
             ]);
-
-        // 3. Catch any backend exception and send it to the red alert box
         } catch (\Throwable $e) {
             report($e);
 
