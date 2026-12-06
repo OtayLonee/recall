@@ -1,283 +1,319 @@
-let isLoginMode = true;
+let authMode = "login";
 let isSubmitting = false;
+let resetToken = "";
 
 /* ==========================================
-   SWITCH BETWEEN LOGIN AND REGISTRATION
+   DISPLAY STATUS OR ERROR MESSAGE
    ========================================== */
 
-function switchMode(mode) {
+function showAuthStatus(message, isSuccess = false) {
+    const box = document.getElementById("error-box");
+    box.textContent = message;
+    box.classList.remove("hidden");
 
+    if (isSuccess) {
+        box.classList.add("bg-green-500/10", "text-green-400");
+    } else {
+        box.classList.remove("bg-green-500/10", "text-green-400");
+    }
+}
+
+function clearAuthStatus() {
+    const box = document.getElementById("error-box");
+    box.classList.add("hidden");
+    box.classList.remove("bg-green-500/10", "text-green-400");
+}
+
+/* ==========================================
+   SWITCH BETWEEN LOGIN, REGISTER, FORGOT, RESET
+   ========================================== */
+
+function getSubmitLabel(mode) {
+    switch (mode) {
+        case "register":
+            return "Create Account";
+        case "forgot":
+            return "Send Reset Link";
+        case "reset":
+            return "Update Password";
+        default:
+            return "Sign In";
+    }
+}
+
+function switchMode(mode) {
     if (isSubmitting) {
         return;
     }
 
-    isLoginMode = mode === "login";
+    authMode = mode;
 
-    const nameField =
-        document.getElementById("field-name");
-
-    const nameInput =
-        document.getElementById("input-name");
-
-    const roleLabel =
-        document.getElementById("role-label");
-
-    const roleSelect =
-        document.getElementById("select-role");
-
-    const subtitle =
-        document.getElementById("form-subtitle");
-
-    const submitButton =
-        document.getElementById("submit-btn");
-
-    const loginTab =
-        document.getElementById("tab-login");
-
-    const registerTab =
-        document.getElementById("tab-register");
-
-    const passwordInput =
-        document.getElementById("input-password");
-
-    const errorBox =
-        document.getElementById("error-box");
+    const authTabs = document.getElementById("auth-tabs");
+    const nameField = document.getElementById("field-name");
+    const nameInput = document.getElementById("input-name");
+    const passwordField = document.getElementById("field-password");
+    const passwordLabel = document.getElementById("password-label");
+    const passwordInput = document.getElementById("input-password");
+    const passwordHint = document.getElementById("password-hint");
+    const forgotBtn = document.getElementById("forgot-password-btn");
+    const confirmField = document.getElementById("field-password-confirm");
+    const confirmInput = document.getElementById("input-password-confirm");
+    const roleField = document.getElementById("field-role");
+    const roleSelect = document.getElementById("select-role");
+    const backWrap = document.getElementById("back-to-login-wrap");
+    const heading = document.getElementById("auth-heading");
+    const subtitle = document.getElementById("form-subtitle");
+    const submitButton = document.getElementById("submit-btn");
+    const loginTab = document.getElementById("tab-login");
+    const registerTab = document.getElementById("tab-register");
 
     const activeClass =
-        "flex-1 py-2.5 rounded-lg bg-indigo-600 " +
-        "text-white font-medium text-center";
-
+        "flex-1 py-2.5 rounded-lg bg-indigo-600 text-white font-medium text-center active";
     const inactiveClass =
-        "flex-1 py-2.5 rounded-lg text-slate-400 " +
-        "font-medium text-center";
+        "flex-1 py-2.5 rounded-lg text-slate-400 font-medium text-center";
 
-    errorBox.classList.add("hidden");
+    clearAuthStatus();
 
-    if (isLoginMode) {
+    const isLogin = mode === "login";
+    const isRegister = mode === "register";
+    const isForgot = mode === "forgot";
+    const isReset = mode === "reset";
 
-        nameField.classList.add("hidden");
+    authTabs.classList.toggle("hidden", isForgot || isReset);
+    backWrap.classList.toggle("hidden", isLogin || isRegister);
 
-        nameInput.required = false;
+    nameField.classList.toggle("hidden", !isRegister);
+    nameInput.required = isRegister;
 
-        roleLabel.textContent = "Logging in as:";
+    passwordField.classList.toggle("hidden", isForgot);
+    passwordInput.required = !isForgot;
+    passwordHint.hidden = !(isRegister || isReset);
+    forgotBtn.classList.toggle("hidden", !isLogin);
 
-        roleSelect.disabled = false;
+    confirmField.classList.toggle("hidden", !isReset);
+    confirmInput.required = isReset;
 
-        subtitle.textContent =
-            "Sign in to your capstone workspace.";
+    roleField.classList.toggle("hidden", !isLogin);
+    roleSelect.disabled = !isLogin;
 
-        submitButton.textContent = "Sign In";
-
-        loginTab.className = activeClass;
-
-        registerTab.className = inactiveClass;
-
+    if (isLogin) {
+        heading.textContent = "Welcome back.";
+        subtitle.textContent = "Sign in to your capstone workspace.";
+        passwordLabel.textContent = "Password";
+        passwordInput.placeholder = "Enter your password";
         passwordInput.autocomplete = "current-password";
-
         passwordInput.removeAttribute("minlength");
-
-    } else {
-
-        nameField.classList.remove("hidden");
-
-        nameInput.required = true;
-
-        roleLabel.textContent = "Registering as:";
-
-        roleSelect.value = "student";
-
-        roleSelect.disabled = true;
-
-        subtitle.textContent =
-            "Create your student account to get started.";
-
-        submitButton.textContent = "Create Account";
-
-        registerTab.className = activeClass;
-
-        loginTab.className = inactiveClass;
-
+        loginTab.className = activeClass;
+        registerTab.className = inactiveClass;
+    } else if (isRegister) {
+        heading.textContent = "Create your account.";
+        subtitle.textContent = "Create your student account to get started.";
+        passwordLabel.textContent = "Password";
+        passwordInput.placeholder = "Enter your password";
         passwordInput.autocomplete = "new-password";
-
         passwordInput.minLength = 8;
-
+        roleSelect.value = "student";
+        registerTab.className = activeClass;
+        loginTab.className = inactiveClass;
+    } else if (isForgot) {
+        heading.textContent = "Forgot password?";
+        subtitle.textContent = "Enter your email address to receive a password reset link.";
+    } else if (isReset) {
+        heading.textContent = "Reset your password.";
+        subtitle.textContent = "Choose a new password for your account.";
+        passwordLabel.textContent = "New Password";
+        passwordInput.placeholder = "Enter a new password";
+        passwordInput.autocomplete = "new-password";
+        passwordInput.minLength = 8;
+        confirmInput.minLength = 8;
     }
 
+    submitButton.textContent = getSubmitLabel(mode);
 }
 
 /* ==========================================
-   DISPLAY AUTHENTICATION ERROR
-   ========================================== */
-
-function showAuthError(message) {
-
-    const box =
-        document.getElementById("error-box");
-
-    box.textContent = message;
-
-    box.classList.remove("hidden");
-
-}
-
-/* ==========================================
-   HANDLE LOGIN AND REGISTRATION
+   HANDLE FORM SUBMISSION
    ========================================== */
 
 async function handleAuth(event) {
-
     event.preventDefault();
 
     if (isSubmitting) {
         return;
     }
 
-    const email = document
-        .getElementById("input-email")
-        .value.trim();
+    const email = document.getElementById("input-email").value.trim();
+    const password = document.getElementById("input-password").value;
+    const passwordConfirm = document.getElementById("input-password-confirm").value;
+    const role = document.getElementById("select-role").value;
+    const fullName = document.getElementById("input-name").value.trim();
+    const submitButton = document.getElementById("submit-btn");
 
-    const password = document
-        .getElementById("input-password")
-        .value;
+    clearAuthStatus();
 
-    const role = document
-        .getElementById("select-role")
-        .value;
-
-    const fullName = document
-        .getElementById("input-name")
-        .value.trim();
-
-    const submitButton =
-        document.getElementById("submit-btn");
-
-    const errorBox =
-        document.getElementById("error-box");
-
-    errorBox.classList.add("hidden");
-
-    if (!isLoginMode && !fullName) {
-
-        showAuthError(
-            "Please enter your full name."
-        );
-
+    if (authMode === "register" && !fullName) {
+        showAuthStatus("Please enter your full name.");
         return;
-
     }
 
-    if (!isLoginMode && password.length < 8) {
-
-        showAuthError(
-            "Password must contain at least 8 characters."
-        );
-
+    if ((authMode === "register" || authMode === "reset") && password.length < 8) {
+        showAuthStatus("Password must contain at least 8 characters.");
         return;
+    }
 
+    if (authMode === "reset" && password !== passwordConfirm) {
+        showAuthStatus("Passwords do not match.");
+        return;
     }
 
     isSubmitting = true;
-
     submitButton.disabled = true;
 
-    submitButton.textContent = isLoginMode
-        ? "Signing in..."
-        : "Creating account...";
-
-    let registered = false;
+    if (authMode === "login") {
+        submitButton.textContent = "Signing in...";
+    } else if (authMode === "register") {
+        submitButton.textContent = "Creating account...";
+    } else if (authMode === "forgot") {
+        submitButton.textContent = "Sending reset link...";
+    } else {
+        submitButton.textContent = "Updating password...";
+    }
 
     try {
+        if (authMode === "forgot") {
+            const result = await recallRequest("/recall/forgot-password", {
+                email: email
+            });
+
+            if (result.error) {
+                showAuthStatus(result.error.message || "Unable to send reset link.");
+                return;
+            }
+
+            showAuthStatus(
+                result.data?.message || "Password reset link sent! Check your email.",
+                true
+            );
+            return;
+        }
+
+        if (authMode === "reset") {
+            const result = await recallRequest("/recall/reset-password", {
+                token: resetToken,
+                email: email,
+                password: password,
+                password_confirmation: passwordConfirm
+            });
+
+            if (result.error) {
+                showAuthStatus(result.error.message || "Unable to reset password.");
+                return;
+            }
+
+            const message =
+                result.data?.message || "Password updated! You may now sign in.";
+
+            resetToken = "";
+            document.getElementById("input-password").value = "";
+            document.getElementById("input-password-confirm").value = "";
+
+            if (window.history && window.history.replaceState) {
+                window.history.replaceState({}, "", "/");
+            }
+
+            isSubmitting = false;
+            switchMode("login");
+            showAuthStatus(message, true);
+            return;
+        }
 
         const result = await recallRequest(
-
-            isLoginMode
-                ? "/recall/login"
-                : "/recall/register",
-
+            authMode === "login" ? "/recall/login" : "/recall/register",
             {
                 email: email,
                 password: password,
                 role: role,
                 full_name: fullName
             }
-
         );
 
         if (result.error) {
-
-            showAuthError(
-                result.error.message ||
-                "Unable to process your request."
+            showAuthStatus(
+                result.error.message || "Unable to process your request."
             );
-
             return;
-
         }
 
-        if (isLoginMode) {
-
+        if (authMode === "login") {
             const userRole = result.data?.user?.role;
+            const allowedRoles = ["student", "adviser", "panel"];
 
-            if (!userRole) {
-
-                showAuthError(
-                    result.data?.message ||
-                    "Unexpected server response during sign in."
+            if (!userRole || !allowedRoles.includes(userRole)) {
+                showAuthStatus(
+                    result.data?.message || "Unexpected server response during sign in."
                 );
-
                 return;
-
-            }
-
-            const allowedRoles = [
-                "student",
-                "adviser",
-                "panel"
-            ];
-
-            if (!allowedRoles.includes(userRole)) {
-
-                showAuthError("Invalid account role.");
-
-                return;
-
             }
 
             window.location.href = "/" + userRole;
-
         } else {
+            document.getElementById("input-password").value = "";
+            isSubmitting = false;
+            switchMode("login");
+            showAuthStatus(
+                "Registration successful! You may now sign in.",
+                true
+            );
+        }
+    } catch (error) {
+        showAuthStatus(
+            error?.message || "Unable to connect to the server. Please try again."
+        );
+    } finally {
+        isSubmitting = false;
+        submitButton.disabled = false;
+        submitButton.textContent = getSubmitLabel(authMode);
+    }
+}
 
-            registered = true;
+/* ==========================================
+   INITIALIZE PASSWORD TOGGLES & RESET LINK
+   ========================================== */
 
+document.addEventListener("DOMContentLoaded", function () {
+    const pairs = [
+        ["toggle-password", "input-password"],
+        ["toggle-password-confirm", "input-password-confirm"]
+    ];
+
+    pairs.forEach(function ([btnId, inputId]) {
+        const btn = document.getElementById(btnId);
+        const input = document.getElementById(inputId);
+
+        if (!btn || !input || btn.dataset.bound === "true") {
+            return;
         }
 
-    } catch (error) {
+        btn.dataset.bound = "true";
+        btn.addEventListener("click", function () {
+            const show = input.type === "password";
+            input.type = show ? "text" : "password";
+            btn.textContent = show ? "Hide" : "Show";
+            btn.setAttribute("aria-pressed", String(show));
+        });
+    });
 
-        showAuthError(
-            error?.message ||
-            "Unable to connect to the server. Please try again."
-        );
+    const form = document.getElementById("auth-form");
+    const incomingToken = form?.dataset.resetToken || "";
+    const incomingEmail = form?.dataset.resetEmail || "";
 
-    } finally {
-
-        isSubmitting = false;
-
-        submitButton.disabled = false;
-
-        submitButton.textContent = isLoginMode
-            ? "Sign In"
-            : "Create Account";
-
+    if (incomingToken) {
+        resetToken = incomingToken;
+        if (incomingEmail) {
+            document.getElementById("input-email").value = incomingEmail;
+        }
+        switchMode("reset");
+    } else {
+        switchMode("login");
     }
-
-    if (registered) {
-
-        alert(
-            "Registration successful! You may now sign in."
-        );
-
-        window.location.reload();
-
-    }
-
-}
+});
